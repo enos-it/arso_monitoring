@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARSO telemetrija</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ARSO telemetrija</h1>
+      <p>Uredite podatke in pošljite posamezno sporočilo na konfigurirani API.</p>
+    </header>
+    {% for key, telemetry in telemetry_types.items() %}
+    <section>
+      <h2>{{ telemetry.title }}</h2>
+      <p class="endpoint">/{{ key }}</p>
+      <form data-endpoint="{{ key }}">
+        <div class="fields"></div>
+        <button type="submit">Pošlji</button>
+        <output aria-live="polite"></output>
+      </form>
+    </section>
+    {% endfor %}
+  </main>
+  <script id="telemetry-data" type="application/json">{{ telemetry_types | tojson }}</script>
+  <script id="event-options" type="application/json">{{ event_options | tojson }}</script>
+</body>
+</html>

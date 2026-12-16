@@ -26,6 +26,7 @@ CLIENT_ID = "API_TEL_5852498000"
 CLIENT_SECRET = "EX5FL7WE0LHSiFgNiSdA7nXrouCpGmcf"
 ACCESS_TOKEN_URL = "https://prijava-test.arso.gov.si/auth/realms/arso/protocol/openid-connect/token"
 BASE_URL = "https://ismonitoring-test.arso.gov.si/api/integ/v2"
+BASE_URL_TELEMETRIJA = "https://ismonitoring-test.arso.gov.si/api/telemetrija"
 
 KOMPLEKS_INSPIRE_ID = "SI.ARSO.000113159.FACILITY" # to je en podatek, index (kompleksInspireId)
 MERILNO_MESTO = "MMZ16" # to je en podatek, index (merilnoMesto)
@@ -132,7 +133,7 @@ def send_event(api="dogodekPosegSprememba", payload=event):
 	print(f"Sending event: {json.dumps(payload, indent=2)}")
 	token = get_access_token()
 	request = Request(
-		f"{BASE_URL}/api",
+		f"{BASE_URL_TELEMETRIJA}/{api}",
 		data=json.dumps(payload).encode("utf-8"),
 		headers={
 			"Authorization": f"Bearer {token}",
