@@ -2,6 +2,19 @@
 
 const telemetryTypes = JSON.parse(document.getElementById("telemetry-data").textContent);
 const eventOptions = JSON.parse(document.getElementById("event-options").textContent);
+const measurementStatusOptions = [
+  { value: "V", label: "Vrednost je veljavna: merilnik je deloval brez posebnosti in napak, izmerjena vrednost pa je znotraj merilnega območja in veljavnega območja kalibracije." },
+  { value: "M", label: "Vzdrževanje merilne opreme: v času meritev je potekalo samodejno ali ročno vzdrževanje merilne opreme." },
+  { value: "S", label: "Nadomestna vrednost: pri parametrih obratovalnega stanja naprave ali stanja odpadnih plinov merilnik ne obratuje, nadomestna vrednost pa se uporablja za izračun izmerjenih koncentracij ali volumskega pretoka na normne ali referenčne pogoje." },
+  { value: "E", label: "Napaka ali motnja v merilniku: kateri od bistvenih parametrov delovanja merilne opreme ne dosega zahtevanih vrednosti." },
+  { value: "O", label: "Prekoračitev zgornje meje merilnega območja: signal merilnika presega njegovo delovno merilno območje, npr. 20 mA pri izhodnem signalu 4–20 mA ali 10 V pri izhodnem signalu 0–10 V." },
+  { value: "U", label: "Prekoračitev zgornje meje certifikacijskega območja merilne metode (iz testa QAL-2 po postopku SIST EN 14181)." },
+  { value: "Q", label: "Vrednost pod mejo določanja (angl. LOQ – limit of quantification) merilne metode." },
+  { value: "Y", label: "SSTA vrednost emisijske koncentracije je manjša od CL." },
+  { value: "X", label: "VSTA ali DPV vrednost ni veljavna zaradi nezadostnega deleža veljavnih FLD ali VSTA glede na predpis ali okoljevarstveno dovoljenje. VSTA je veljavna, če je veljavnih več kot polovica FLD vrednosti do 5. 7. 2028 oziroma več kot dve tretjini od 5. 7. 2028 naprej." },
+  { value: "H", label: "Vrednost emisijske koncentracije je izražena v mokrem stanju odpadnih plinov." },
+  { value: "N", label: "Ni podatka." },
+];
 
 function field(label, value) {
   const wrapper = document.createElement("div");
@@ -85,9 +98,12 @@ function field(label, value) {
   }
 
   let input;
-  if (label === "siDogodekPosegSpremembaOznaka") {
+  const options = label === "siDogodekPosegSpremembaOznaka"
+    ? eventOptions
+    : label === "siStatusMeritevSimbol" ? measurementStatusOptions : null;
+  if (options) {
     input = document.createElement("select");
-    eventOptions.forEach((option) => {
+    options.forEach((option) => {
       const item = document.createElement("option");
       item.value = option.value;
       item.textContent = `${option.value} — ${option.label}`;

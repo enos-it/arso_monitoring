@@ -6,6 +6,11 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
+class StatusMeritevSimbol(Enum):
+    V = "V"
+    NV = "NV"
+	
+
 class DogodekPosegSpremembaOznaka(Enum):
     REDNI_PREGLED = "TM-ESVZ-01"
     IZREDNI_PREGLED = "TM-ESVZ-02"
