@@ -16,6 +16,20 @@ const measurementStatusOptions = [
   { value: "H", label: "Vrednost emisijske koncentracije je izražena v mokrem stanju odpadnih plinov." },
   { value: "N", label: "Ni podatka." },
 ];
+const operatingStatusOptions = [
+  { value: "SO", label: "Stacionarno obratovanje: obratovanje znotraj MV procesnih parametrov, ki zagotavljajo stabilno obratovanje in izpolnjevanje zahtev glede MV. Pri sosežigu odpadkov se uporabi MX, sicer SO; za obstoječo cementarno se SO uporabi pri običajnem obratovanju z odpadki kot gorivom. Prazno polje v novem sistemu ni primerno." },
+  { value: "ST", label: "Stanje zagona: od vklopa naprave do doseženih obratovalnih parametrov za stacionarno obratovanje." },
+  { value: "SP", label: "Stanje zaustavitve: od namernega izklopa ali začetka zaustavitve do popolne zaustavitve. Za obstoječo cementarno to pomeni ustavitev dovajanja goriv in surovin zaradi popolne zaustavitve peči ali vzdrževalnih del na proizvodni liniji." },
+  { value: "LC", label: "Sprememba obremenitve: nadzorovana sprememba, večja od normalnega nihanja, od namerne spremembe do doseženih obratovalnih parametrov za stacionarno obratovanje." },
+  { value: "FC", label: "Sprememba deleža goriv: sprememba razmerja oziroma deležev goriv, večja od normalnega nihanja, od nadzorovane spremembe do doseženih obratovalnih parametrov za stacionarno obratovanje." },
+  { value: "MC", label: "Sprememba surovine: nadzorovana sprememba količine, razmerja oziroma deležev surovin, ki ni povezana s spremembo obremenitve LC." },
+  { value: "NS", label: "Nestacionarno obratovanje: nenamerna ali nenadzorovana sprememba in odstopanje procesnih parametrov, večje od običajnega nihanja v okviru MV stacionarnega obratovanja, ki ni posledica ST, SP ali LC." },
+  { value: "MX", label: "Mešano obratovanje: stacionarno obratovanje in mešana kurjava dveh ali več goriv ali sosežig odpadkov. Za obstoječo cementarno se uporabi pri izrednem obratovanju brez odpadkov kot goriva." },
+  { value: "DI", label: "Večja motnja v procesu: nenaden izpad ali motnja v enem ali več procesnih sklopih, na primer izpad gorilnika, zamašitev dovoda goriva ali kanalov, samodejni izklop elektrofiltra ali okvara filtrnega elementa." },
+  { value: "BY", label: "Pomožno obratovanje oziroma by pass: obvod odpadnih plinov mimo čistilnih naprav, ki ni povezan z večjo motnjo v procesu DI." },
+  { value: "NO", label: "Naprava ne obratuje: ves čas, ko naprava v koledarskem letu ne obratuje in mora DAHS zagotavljati najmanj 99 % razpoložljivost podatkov." },
+  { value: "NP", label: "Ni podatka: DAHS nima na razpolago zadostnih podatkov o procesnih parametrih za določitev obratovalnega stanja naprave." },
+];
 
 function field(label, value) {
   const wrapper = document.createElement("div");
@@ -101,13 +115,20 @@ function field(label, value) {
   let input;
   const options = label === "siDogodekPosegSpremembaOznaka"
     ? eventOptions
-    : label === "siStatusMeritevSimbol" ? measurementStatusOptions : null;
+    : label === "siStatusMeritevSimbol" ? measurementStatusOptions
+    : label === "siObrStaNapTehEnoteSimbol" ? operatingStatusOptions : null;
   if (label === "siParameterSifra") {
     input = document.createElement("select");
     input.className = "parameter-select";
     populateParameters(input, value);
   } else if (options) {
     input = document.createElement("select");
+    if (label === "siObrStaNapTehEnoteSimbol" && !options.some((option) => option.value === value)) {
+      const current = document.createElement("option");
+      current.value = value;
+      current.textContent = `${value} — ni v šifrantu`;
+      input.appendChild(current);
+    }
     options.forEach((option) => {
       const item = document.createElement("option");
       item.value = option.value;
