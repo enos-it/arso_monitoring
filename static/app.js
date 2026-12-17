@@ -19,6 +19,13 @@ const measurementStatusOptions = [
   { value: "H", label: "Vrednost emisijske koncentracije je izražena v mokrem stanju odpadnih plinov." },
   { value: "N", label: "Ni podatka." },
 ];
+const exceedanceOptions = [
+  { value: "L", label: "Uporabi se, če STA, SSTA, VSTA ali LTA presega MV ali ne dosega spodnje mejne vrednosti (npr. zahtevane najnižje temperature v komori za sežig odpadkov) in ne gre za preseganje A, B, C ali G." },
+  { value: "A", label: "Preseganje MV, predpisane za sežigalnice ali naprave za sosežig odpadkov, v evidenci kompleksa vpisane s tipom meje »Emisije snovi v zrak – mejna koncentracija MVA«." },
+  { value: "B", label: "Preseganje MV, predpisane za sežigalnice ali naprave za sosežig odpadkov, v evidenci kompleksa vpisane s tipom meje »Emisije snovi v zrak – mejna koncentracija MVB«." },
+  { value: "C", label: "Preseganje MV za sežigalnice odpadkov v izrednih stanjih obratovanja naprave, v evidenci kompleksa vpisane s tipom meje »Emisije snovi v zrak – mejna koncentracija MVC«." },
+  { value: "G", label: "Preseganje MV za drsečo 24-urno povprečno vrednost, v evidenci kompleksa vpisane s tipom meje »Emisije snovi v zrak – mejna koncentracija MV24h«." },
+];
 const operatingStatusOptions = [
   { value: "SO", label: "Stacionarno obratovanje: obratovanje znotraj MV procesnih parametrov, ki zagotavljajo stabilno obratovanje in izpolnjevanje zahtev glede MV. Pri sosežigu odpadkov se uporabi MX, sicer SO; za obstoječo cementarno se SO uporabi pri običajnem obratovanju z odpadki kot gorivom. Prazno polje v novem sistemu ni primerno." },
   { value: "ST", label: "Stanje zagona: od vklopa naprave do doseženih obratovalnih parametrov za stacionarno obratovanje." },
@@ -119,6 +126,7 @@ function field(label, value) {
   const options = label === "siDogodekPosegSpremembaOznaka"
     ? eventOptions
     : label === "siStatusMeritevSimbol" ? measurementStatusOptions
+    : label === "siPreseganjeSimbol" ? exceedanceOptions
     : operatingStatusFields.includes(label) ? operatingStatusOptions : null;
   if (label === "siParameterSifra") {
     input = document.createElement("select");
@@ -134,7 +142,8 @@ function field(label, value) {
     populateBoundaryTypes(input, value);
   } else if (options) {
     input = document.createElement("select");
-    if (operatingStatusFields.includes(label) && !options.some((option) => option.value === value)) {
+    if ((operatingStatusFields.includes(label) || label === "siPreseganjeSimbol")
+        && !options.some((option) => option.value === value)) {
       const current = document.createElement("option");
       current.value = value;
       current.textContent = `${value} — ni v šifrantu`;
