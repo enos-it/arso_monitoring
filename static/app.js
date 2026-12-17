@@ -3,6 +3,9 @@
 const telemetryTypes = JSON.parse(document.getElementById("telemetry-data").textContent);
 const eventOptions = JSON.parse(document.getElementById("event-options").textContent);
 let parameterOptions = null;
+let measurementUnitOptions = null;
+let boundaryTypeOptions = null;
+const operatingStatusFields = ["siObrStaNapTehEnoteSimbol", "siObraStaNapTehEnoteSimbol"];
 const measurementStatusOptions = [
   { value: "V", label: "Vrednost je veljavna: merilnik je deloval brez posebnosti in napak, izmerjena vrednost pa je znotraj merilnega območja in veljavnega območja kalibracije." },
   { value: "M", label: "Vzdrževanje merilne opreme: v času meritev je potekalo samodejno ali ročno vzdrževanje merilne opreme." },
@@ -116,14 +119,22 @@ function field(label, value) {
   const options = label === "siDogodekPosegSpremembaOznaka"
     ? eventOptions
     : label === "siStatusMeritevSimbol" ? measurementStatusOptions
-    : label === "siObrStaNapTehEnoteSimbol" ? operatingStatusOptions : null;
+    : operatingStatusFields.includes(label) ? operatingStatusOptions : null;
   if (label === "siParameterSifra") {
     input = document.createElement("select");
     input.className = "parameter-select";
     populateParameters(input, value);
+  } else if (label === "siMerskaEnotaSifra") {
+    input = document.createElement("select");
+    input.className = "measurement-unit-select";
+    populateMeasurementUnits(input, value);
+  } else if (label === "siTipMejeSifra") {
+    input = document.createElement("select");
+    input.className = "boundary-type-select";
+    populateBoundaryTypes(input, value);
   } else if (options) {
     input = document.createElement("select");
-    if (label === "siObrStaNapTehEnoteSimbol" && !options.some((option) => option.value === value)) {
+    if (operatingStatusFields.includes(label) && !options.some((option) => option.value === value)) {
       const current = document.createElement("option");
       current.value = value;
       current.textContent = `${value} — ni v šifrantu`;
@@ -178,6 +189,44 @@ function populateParameters(select, value) {
   select.value = value;
 }
 
+function populateMeasurementUnits(select, value) {
+  select.replaceChildren();
+  if (!measurementUnitOptions || !measurementUnitOptions.some((option) => option.value === value)) {
+    const current = document.createElement("option");
+    current.value = value;
+    current.textContent = measurementUnitOptions ? `${value} — ni v šifrantu` : value;
+    select.appendChild(current);
+  }
+  if (measurementUnitOptions) {
+    measurementUnitOptions.forEach((option) => {
+      const item = document.createElement("option");
+      item.value = option.value;
+      item.textContent = `${option.value} — ${option.label}`;
+      select.appendChild(item);
+    });
+  }
+  select.value = value;
+}
+
+function populateBoundaryTypes(select, value) {
+  select.replaceChildren();
+  if (!boundaryTypeOptions || !boundaryTypeOptions.some((option) => option.value === value)) {
+    const current = document.createElement("option");
+    current.value = value;
+    current.textContent = boundaryTypeOptions ? `${value} — ni v šifrantu` : value;
+    select.appendChild(current);
+  }
+  if (boundaryTypeOptions) {
+    boundaryTypeOptions.forEach((option) => {
+      const item = document.createElement("option");
+      item.value = option.value;
+      item.textContent = `${option.value} — ${option.label}`;
+      select.appendChild(item);
+    });
+  }
+  select.value = value;
+}
+
 async function loadParameters() {
   const status = document.getElementById("parameter-status");
   const retry = document.getElementById("retry-parameters");
@@ -196,6 +245,50 @@ async function loadParameters() {
   } catch (error) {
     status.className = "error";
     status.textContent = `Šifranta parametrov ni bilo mogoče naložiti: ${error.message}`;
+    retry.hidden = false;
+  }
+}
+
+async function loadMeasurementUnits() {
+  const status = document.getElementById("measurement-unit-status");
+  const retry = document.getElementById("retry-measurement-units");
+  retry.hidden = true;
+  status.className = "";
+  status.textContent = "Nalaganje šifranta merskih enot …";
+  try {
+    const response = await fetch("/measurement-units");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    measurementUnitOptions = data;
+    document.querySelectorAll(".measurement-unit-select").forEach((select) => {
+      populateMeasurementUnits(select, select.value);
+    });
+    status.textContent = "";
+  } catch (error) {
+    status.className = "error";
+    status.textContent = `Šifranta merskih enot ni bilo mogoče naložiti: ${error.message}`;
+    retry.hidden = false;
+  }
+}
+
+async function loadBoundaryTypes() {
+  const status = document.getElementById("boundary-type-status");
+  const retry = document.getElementById("retry-boundary-types");
+  retry.hidden = true;
+  status.className = "";
+  status.textContent = "Nalaganje šifranta tipov mej …";
+  try {
+    const response = await fetch("/boundary-types");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    boundaryTypeOptions = data;
+    document.querySelectorAll(".boundary-type-select").forEach((select) => {
+      populateBoundaryTypes(select, select.value);
+    });
+    status.textContent = "";
+  } catch (error) {
+    status.className = "error";
+    status.textContent = `Šifranta tipov mej ni bilo mogoče naložiti: ${error.message}`;
     retry.hidden = false;
   }
 }
@@ -240,4 +333,8 @@ document.querySelectorAll("form[data-endpoint]").forEach((form) => {
 });
 
 document.getElementById("retry-parameters").addEventListener("click", loadParameters);
+document.getElementById("retry-measurement-units").addEventListener("click", loadMeasurementUnits);
+document.getElementById("retry-boundary-types").addEventListener("click", loadBoundaryTypes);
 loadParameters();
+loadMeasurementUnits();
+loadBoundaryTypes();

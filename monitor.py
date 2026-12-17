@@ -62,7 +62,14 @@ value = [
     "merilnoMestoOznaka": MERILNO_MESTO,
     "cas": "2026-10-13T12:13:50",
     "siObraStaNapTehEnoteSimbol": "NP",
-    "parameterSeznam": []
+    "parameterSeznam": [
+      {
+        "siParameterSifra": "PAR_000657",
+        "siMerskaEnotaSifra": "string",
+        "vrednostFld": 0.1,
+        "siStatusMeritevSimbol": "V"
+      }
+    ]
   }
 ]
 
@@ -135,6 +142,14 @@ def get_measurement_sites(api="readEvMerilnoMestoSeznam",change_timestamp="2026-
 
 def get_parameters():
 	return get_measurement_sites(api="readSiParameterSeznam", change_timestamp=None)
+
+
+def get_measurement_units():
+	return get_measurement_sites(api="readSiMerskaEnotaSeznam", change_timestamp=None)
+
+
+def get_boundary_types():
+	return get_measurement_sites(api="readSiTipMejeSeznam", change_timestamp=None)
 
 
 def send_event(api="dogodekPosegSprememba", payload=event):

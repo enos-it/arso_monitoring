@@ -14,6 +14,10 @@
       <p>Uredite podatke in pošljite posamezno sporočilo na konfigurirani API.</p>
       <div id="parameter-status" aria-live="polite"></div>
       <button id="retry-parameters" type="button" class="secondary" hidden>Ponovno naloži šifrant parametrov</button>
+      <div id="measurement-unit-status" aria-live="polite"></div>
+      <button id="retry-measurement-units" type="button" class="secondary" hidden>Ponovno naloži šifrant merskih enot</button>
+      <div id="boundary-type-status" aria-live="polite"></div>
+      <button id="retry-boundary-types" type="button" class="secondary" hidden>Ponovno naloži šifrant tipov mej</button>
     </header>
     {% for key, telemetry in telemetry_types.items() %}
     <section>
