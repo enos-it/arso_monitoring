@@ -2,6 +2,7 @@
 
 const telemetryTypes = JSON.parse(document.getElementById("telemetry-data").textContent);
 const eventOptions = JSON.parse(document.getElementById("event-options").textContent);
+let parameterOptions = null;
 const measurementStatusOptions = [
   { value: "V", label: "Vrednost je veljavna: merilnik je deloval brez posebnosti in napak, izmerjena vrednost pa je znotraj merilnega območja in veljavnega območja kalibracije." },
   { value: "M", label: "Vzdrževanje merilne opreme: v času meritev je potekalo samodejno ali ročno vzdrževanje merilne opreme." },
@@ -101,7 +102,11 @@ function field(label, value) {
   const options = label === "siDogodekPosegSpremembaOznaka"
     ? eventOptions
     : label === "siStatusMeritevSimbol" ? measurementStatusOptions : null;
-  if (options) {
+  if (label === "siParameterSifra") {
+    input = document.createElement("select");
+    input.className = "parameter-select";
+    populateParameters(input, value);
+  } else if (options) {
     input = document.createElement("select");
     options.forEach((option) => {
       const item = document.createElement("option");
@@ -131,6 +136,47 @@ function field(label, value) {
       return input.value;
     },
   };
+}
+
+function populateParameters(select, value) {
+  select.replaceChildren();
+  if (!parameterOptions || !parameterOptions.some((option) => option.value === value)) {
+    const current = document.createElement("option");
+    current.value = value;
+    current.textContent = parameterOptions ? `${value} — ni v šifrantu` : value;
+    select.appendChild(current);
+  }
+  if (parameterOptions) {
+    parameterOptions.forEach((option) => {
+      const item = document.createElement("option");
+      item.value = option.value;
+      item.textContent = `${option.value} — ${option.label}`;
+      select.appendChild(item);
+    });
+  }
+  select.value = value;
+}
+
+async function loadParameters() {
+  const status = document.getElementById("parameter-status");
+  const retry = document.getElementById("retry-parameters");
+  retry.hidden = true;
+  status.className = "";
+  status.textContent = "Nalaganje šifranta parametrov …";
+  try {
+    const response = await fetch("/parameters");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    parameterOptions = data;
+    document.querySelectorAll(".parameter-select").forEach((select) => {
+      populateParameters(select, select.value);
+    });
+    status.textContent = "";
+  } catch (error) {
+    status.className = "error";
+    status.textContent = `Šifranta parametrov ni bilo mogoče naložiti: ${error.message}`;
+    retry.hidden = false;
+  }
 }
 
 document.querySelectorAll("form[data-endpoint]").forEach((form) => {
@@ -171,3 +217,6 @@ document.querySelectorAll("form[data-endpoint]").forEach((form) => {
     }
   });
 });
+
+document.getElementById("retry-parameters").addEventListener("click", loadParameters);
+loadParameters();

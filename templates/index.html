@@ -12,6 +12,8 @@
     <header>
       <h1>ARSO telemetrija</h1>
       <p>Uredite podatke in pošljite posamezno sporočilo na konfigurirani API.</p>
+      <div id="parameter-status" aria-live="polite"></div>
+      <button id="retry-parameters" type="button" class="secondary" hidden>Ponovno naloži šifrant parametrov</button>
     </header>
     {% for key, telemetry in telemetry_types.items() %}
     <section>

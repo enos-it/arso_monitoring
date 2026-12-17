@@ -14,6 +14,11 @@ vrednosti in kliknite **Pošlji**. Elemente seznamov z znano strukturo lahko
 dodajate in odstranjujete; prazne sezname, za katere primer ne določa strukture,
 uredite kot JSON. Vmesnik prikaže odgovor ali napako ARSO.
 
+Polja `siParameterSifra` ponujajo šifrant iz ARSO
+`readSiParameterSeznam` (brez časovnega filtra). Če nalaganje ne uspe,
+vmesnik prikaže napako in omogoča ponovni poskus; trenutna vrednost ostane
+nespremenjena. Neaktivni parametri so posebej označeni.
+
 Privzete vrednosti, naslov API in prijavni podatki so določeni v `monitor.py`.
 Trenutno je konfigurirano testno okolje ARSO. Pošiljanje dejansko kliče
 konfigurirani API; aplikacija nima lastne prijave in je namenjena lokalni uporabi.

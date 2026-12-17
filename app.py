@@ -37,6 +37,35 @@ def index():
     )
 
 
+@app.get("/parameters")
+def parameters():
+    try:
+        parameters = monitor.get_parameters()
+        if not isinstance(parameters, list) or not parameters:
+            raise ValueError("Šifrant parametrov ni neprazen seznam.")
+        if not all(
+            isinstance(item, dict)
+            and isinstance(item.get("sifra"), str) and item["sifra"]
+            and isinstance(item.get("naziv"), str) and item["naziv"]
+            for item in parameters
+        ):
+            raise ValueError("Šifrant vsebuje neveljaven parameter.")
+        return jsonify([
+            {
+                "value": item["sifra"],
+                "label": item["naziv"] + (" (neaktiven)" if item.get("aktiven") == "Ne" else ""),
+            }
+            for item in parameters
+        ])
+    except HTTPError as error:
+        body = error.read().decode("utf-8", errors="replace")
+        app.logger.warning("ARSO HTTP %s: %s", error.code, body)
+        return jsonify(error=f"ARSO HTTP {error.code}: {body}"), 502
+    except (URLError, TimeoutError, RuntimeError, json.JSONDecodeError, ValueError) as error:
+        app.logger.warning("Nalaganje šifranta parametrov ni uspelo: %s", error)
+        return jsonify(error=f"Nalaganje šifranta parametrov ni uspelo: {error}"), 502
+
+
 @app.post("/send/<telemetry_type>")
 def send(telemetry_type):
     if telemetry_type not in TELEMETRY_TYPES:

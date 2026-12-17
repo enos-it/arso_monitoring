@@ -1,8 +1,10 @@
 import io
+import json
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
+import monitor
 from app import app
 
 
@@ -19,6 +21,43 @@ class TelemetryAppTest(unittest.TestCase):
             b"kratkotrajnePovprecneVrednosti",
         ):
             self.assertIn(endpoint, response.data)
+
+    @patch("app.monitor.get_parameters")
+    def test_parameter_options_include_names_and_inactive_status(self, get_parameters):
+        get_parameters.return_value = [
+            {"sifra": "PAR_1", "naziv": "Parameter", "aktiven": "Da"},
+            {"sifra": "PAR_2", "naziv": "Drugi", "aktiven": "Ne"},
+        ]
+        response = self.client.get("/parameters")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, [
+            {"value": "PAR_1", "label": "Parameter"},
+            {"value": "PAR_2", "label": "Drugi (neaktiven)"},
+        ])
+
+    @patch("app.monitor.get_parameters")
+    def test_parameter_errors_are_reported(self, get_parameters):
+        for result in ([], {}, [{"sifra": "PAR_1"}]):
+            with self.subTest(result=result):
+                get_parameters.return_value = result
+                response = self.client.get("/parameters")
+                self.assertEqual(response.status_code, 502)
+                self.assertIn("error", response.json)
+        get_parameters.side_effect = URLError("povezava ni uspela")
+        response = self.client.get("/parameters")
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("error", response.json)
+
+    @patch("monitor.urlopen")
+    @patch("monitor.get_access_token", return_value="token")
+    def test_parameters_request_uses_full_list_without_timestamp(self, get_token, urlopen):
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps([{"sifra": "PAR_1"}]).encode("utf-8")
+        self.assertEqual(monitor.get_parameters(), [{"sifra": "PAR_1"}])
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, f"{monitor.BASE_URL}/prenosArsoSifrant/readSiParameterSeznam")
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(request.get_header("Authorization"), "Bearer token")
 
     @patch("app.monitor.send_event")
     def test_each_endpoint_sends_the_edited_payload(self, send_event):

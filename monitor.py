@@ -120,10 +120,9 @@ def get_access_token():
 
 def get_measurement_sites(api="readEvMerilnoMestoSeznam",change_timestamp="2026-10-07T12:00:00.000"):
 	token = get_access_token()
-	url = (
-		f"{BASE_URL}/prenosArsoSifrant/{api}?"
-		f"{urlencode({'changeTimestamp': change_timestamp})}"
-	)
+	url = f"{BASE_URL}/prenosArsoSifrant/{api}"
+	if change_timestamp is not None:
+		url += f"?{urlencode({'changeTimestamp': change_timestamp})}"
 	request = Request(
 		url,
 		headers={"Authorization": f"Bearer {token}"},
@@ -132,6 +131,10 @@ def get_measurement_sites(api="readEvMerilnoMestoSeznam",change_timestamp="2026-
 
 	with urlopen(request, timeout=30) as response:
 		return json.load(response)
+
+
+def get_parameters():
+	return get_measurement_sites(api="readSiParameterSeznam", change_timestamp=None)
 
 
 def send_event(api="dogodekPosegSprememba", payload=event):
